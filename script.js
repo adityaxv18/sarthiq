@@ -1012,4 +1012,37 @@
       syncBgToggle();
     });
   }
+
+  // Round floating Back to Top button with live scroll-progress ring.
+  const backToTop = document.querySelector('#back-to-top');
+  if (backToTop) {
+    const progressRing = backToTop.querySelector('.btt-progress');
+    const circumference = 2 * Math.PI * 21;
+    let bttFrame = 0;
+
+    if (progressRing) {
+      progressRing.style.strokeDasharray = `${circumference}`;
+      progressRing.style.strokeDashoffset = `${circumference}`;
+    }
+
+    const updateBackToTop = () => {
+      bttFrame = 0;
+      const scrollTop = window.scrollY;
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const ratio = Math.max(0, Math.min(1, scrollTop / maxScroll));
+      backToTop.classList.toggle('is-visible', scrollTop > 320);
+      if (progressRing) progressRing.style.strokeDashoffset = `${circumference * (1 - ratio)}`;
+    };
+
+    window.addEventListener('scroll', () => {
+      if (!bttFrame) bttFrame = requestAnimationFrame(updateBackToTop);
+    }, { passive: true });
+    window.addEventListener('resize', updateBackToTop, { passive: true });
+
+    backToTop.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    });
+
+    updateBackToTop();
+  }
 })();

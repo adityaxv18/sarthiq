@@ -676,8 +676,8 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
 }
 .team-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(12px, 1.3vw, 18px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 1.8vw, 24px);
   align-items: stretch;
   perspective: 1400px;
 }
@@ -871,6 +871,7 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
 .portrait-3 { --portrait-bg: #d8e6e2; --portrait-bg-dark: #1E3430; }
 .portrait-4 { --portrait-bg: #e3e1d0; --portrait-bg-dark: #2E3224; }
 .portrait-5 { --portrait-bg: #d8e4d5; --portrait-bg-dark: #223528; }
+.portrait-6 { --portrait-bg: #e8e5d0; --portrait-bg-dark: #2A3224; }
 
 .portrait::after {
   content: "";
@@ -1521,4 +1522,141 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
   min-height: 40px;
   padding-inline: 16px;
   font-size: 12.5px;
+}
+
+/* ==========================================================================
+   Round, high-visibility Back to Top button + upgraded footer pill
+   ========================================================================== */
+.footer-bottom a.footer-top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 232, 121, .45);
+  background: rgba(214, 232, 121, .14);
+  color: #D6E879;
+  font: 600 11px/1 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  transition: background-color .22s ease, color .22s ease, transform .22s var(--ease), border-color .22s ease;
+}
+.footer-bottom a.footer-top-link:hover,
+.footer-bottom a.footer-top-link:focus-visible {
+  background: #D6E879;
+  border-color: #D6E879;
+  color: #0C1C16;
+  transform: translateY(-2px);
+}
+
+.back-to-top {
+  position: fixed;
+  right: clamp(16px, 2.4vw, 28px);
+  bottom: clamp(16px, 2.6vw, 28px);
+  z-index: 90;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #007948;
+  color: #FAF7EF;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(12, 28, 22, .26), 0 0 0 2px rgba(250, 247, 239, .85);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(14px) scale(.86);
+  transition:
+    opacity .28s ease,
+    visibility .28s ease,
+    transform .32s var(--ease),
+    background-color .22s ease,
+    color .22s ease,
+    box-shadow .22s ease;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+  background: #005F3A;
+  transform: translateY(-4px) scale(1.06);
+  box-shadow: 0 16px 34px rgba(12, 28, 22, .32), 0 0 0 3px #D6E879;
+}
+.back-to-top:active {
+  transform: translateY(-1px) scale(.96);
+}
+:root[data-theme="dark"] .back-to-top {
+  background: #D6E879;
+  color: #0C1C16;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .46), 0 0 0 2px rgba(15, 23, 19, .9);
+}
+:root[data-theme="dark"] .back-to-top:hover,
+:root[data-theme="dark"] .back-to-top:focus-visible {
+  background: #E4F59C;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .55), 0 0 0 3px #42B982;
+}
+.btt-ring {
+  position: absolute;
+  inset: -4px;
+  width: calc(100% + 8px);
+  height: calc(100% + 8px);
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.btt-track,
+.btt-progress {
+  fill: none;
+  stroke-width: 2.5;
+}
+.btt-track {
+  stroke: rgba(0, 121, 72, .22);
+}
+.btt-progress {
+  stroke: #D6E879;
+  stroke-linecap: round;
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  transition: stroke-dashoffset .1s linear;
+}
+:root[data-theme="dark"] .btt-track {
+  stroke: rgba(214, 232, 121, .2);
+}
+:root[data-theme="dark"] .btt-progress {
+  stroke: #42B982;
+}
+.btt-arrow {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .22s var(--ease);
+}
+.back-to-top:hover .btt-arrow {
+  transform: translateY(-2px);
+}
+@media (max-width: 640px) {
+  .back-to-top {
+    width: 48px;
+    height: 48px;
+    right: 14px;
+    bottom: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top,
+  .btt-arrow,
+  .btt-progress,
+  .footer-bottom a.footer-top-link {
+    transition: none !important;
+  }
 }
