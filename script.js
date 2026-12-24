@@ -190,26 +190,76 @@
 
   const serviceItems = [...document.querySelectorAll('.service-item')];
   const servicePreview = document.querySelector('#service-preview');
+  const serviceList = document.querySelector('#service-list');
   const pointerFine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  let pointerFrame = 0;
-  let pointerX = 0;
-  let pointerY = 0;
+
+  // Move preview onto body so no section overflow/stacking context can clip it.
+  if (servicePreview && pointerFine) document.body.append(servicePreview);
+
+  let previewFrame = 0;
   let activeService = null;
+  let previewVisible = false;
+  const previewTarget = { x: 0, y: 0, rot: 0 };
+  const previewCurrent = { x: 0, y: 0, rot: 0, scale: 0.88 };
 
-  const setServicePreview = (service, visible) => {
-    if (!servicePreview || !pointerFine) return;
-    servicePreview.dataset.active = service || '';
-    servicePreview.classList.toggle('is-visible', visible);
+  const computePreviewTarget = (clientX, clientY) => {
+    const pad = 28;
+    const cardW = 268;
+    const cardH = 208;
+    const openLeft = clientX + cardW + pad + 24 > window.innerWidth;
+    const tx = openLeft ? clientX - cardW - pad : clientX + pad;
+    const ty = Math.max(90, Math.min(clientY - cardH * 0.5, window.innerHeight - cardH - 20));
+    previewTarget.x = Math.max(16, Math.min(tx, window.innerWidth - cardW - 16));
+    previewTarget.y = ty;
   };
 
-  const movePreview = () => {
-    pointerFrame = 0;
+  const renderPreview = () => {
+    previewFrame = 0;
     if (!servicePreview) return;
-    const side = pointerX > window.innerWidth - 220 ? -1 : 1;
-    servicePreview.style.left = `${pointerX + (side * 116)}px`;
-    servicePreview.style.top = `${Math.max(120, Math.min(pointerY, window.innerHeight - 130))}px`;
-    servicePreview.style.setProperty('--preview-rotate', `${Math.max(-5, Math.min(5, (pointerY - window.innerHeight / 2) / 55))}deg`);
+    const prevX = previewCurrent.x;
+    const ease = 0.16;
+    previewCurrent.x += (previewTarget.x - previewCurrent.x) * ease;
+    previewCurrent.y += (previewTarget.y - previewCurrent.y) * ease;
+    const vx = previewTarget.x - prevX;
+    previewTarget.rot = Math.max(-7, Math.min(7, vx * 0.08));
+    previewCurrent.rot += (previewTarget.rot - previewCurrent.rot) * 0.14;
+    const targetScale = previewVisible ? 1 : 0.88;
+    previewCurrent.scale += (targetScale - previewCurrent.scale) * 0.18;
+
+    servicePreview.style.transform =
+      `translate3d(${previewCurrent.x.toFixed(1)}px, ${previewCurrent.y.toFixed(1)}px, 0) ` +
+      `rotate(${previewCurrent.rot.toFixed(2)}deg) scale(${previewCurrent.scale.toFixed(3)})`;
+
+    const remaining =
+      Math.abs(previewTarget.x - previewCurrent.x) +
+      Math.abs(previewTarget.y - previewCurrent.y) +
+      Math.abs(previewTarget.rot - previewCurrent.rot) +
+      Math.abs(targetScale - previewCurrent.scale) * 40;
+    if (previewVisible || remaining > 0.4) {
+      previewFrame = requestAnimationFrame(renderPreview);
+    }
   };
+
+  const setServicePreview = (service, visible, snap = false) => {
+    if (!servicePreview || !pointerFine) return;
+    if (service) servicePreview.dataset.active = service;
+    previewVisible = visible;
+    servicePreview.classList.toggle('is-visible', visible);
+    if (snap) {
+      previewCurrent.x = previewTarget.x;
+      previewCurrent.y = previewTarget.y;
+    }
+    if (!previewFrame && !prefersReducedMotion) previewFrame = requestAnimationFrame(renderPreview);
+    else if (prefersReducedMotion && visible) {
+      servicePreview.style.transform = `translate3d(${previewTarget.x.toFixed(1)}px, ${previewTarget.y.toFixed(1)}px, 0)`;
+    }
+  };
+
+  serviceList?.addEventListener('pointerleave', () => {
+    if (!pointerFine) return;
+    activeService = null;
+    setServicePreview(null, false);
+  });
 
   serviceItems.forEach((item) => {
     const trigger = item.querySelector('.service-trigger');
@@ -231,26 +281,34 @@
     };
 
     trigger.addEventListener('click', () => setExpanded(trigger.getAttribute('aria-expanded') !== 'true'));
-    trigger.addEventListener('focus', () => { activeService = service; setServicePreview(service, true); });
-    trigger.addEventListener('blur', () => { activeService = null; setServicePreview(service, false); });
-    item.addEventListener('pointerenter', (event) => {
+    trigger.addEventListener('focus', () => {
       if (!pointerFine) return;
+      const r = trigger.getBoundingClientRect();
+      computePreviewTarget(r.right - 290, r.top + r.height * 0.5);
       activeService = service;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      setServicePreview(service, true);
-      if (!pointerFrame) pointerFrame = requestAnimationFrame(movePreview);
+      setServicePreview(service, true, !previewVisible);
     });
-    item.addEventListener('pointermove', (event) => {
-      if (!pointerFine || activeService !== service) return;
-      pointerX = event.clientX;
-      pointerY = event.clientY;
-      if (!pointerFrame) pointerFrame = requestAnimationFrame(movePreview);
-    });
-    item.addEventListener('pointerleave', () => {
+    trigger.addEventListener('blur', () => {
       if (!pointerFine) return;
       activeService = null;
-      setServicePreview(service, false);
+      setServicePreview(null, false);
+    });
+    item.addEventListener('pointerenter', (event) => {
+      if (!pointerFine || event.pointerType === 'touch') return;
+      const firstShow = !previewVisible;
+      activeService = service;
+      computePreviewTarget(event.clientX, event.clientY);
+      setServicePreview(service, true, firstShow);
+    });
+    item.addEventListener('pointermove', (event) => {
+      if (!pointerFine || event.pointerType === 'touch') return;
+      if (activeService !== service) {
+        activeService = service;
+        servicePreview.dataset.active = service;
+      }
+      computePreviewTarget(event.clientX, event.clientY);
+      if (!previewVisible) setServicePreview(service, true, true);
+      else if (!previewFrame && !prefersReducedMotion) previewFrame = requestAnimationFrame(renderPreview);
     });
   });
 
