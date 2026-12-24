@@ -1,0 +1,5 @@
+.backup-before-live/
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
