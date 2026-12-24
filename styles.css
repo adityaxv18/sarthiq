@@ -677,7 +677,9 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
 .team-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(16px, 1.8vw, 24px);
+  gap: clamp(14px, 1.6vw, 22px);
+  max-width: 940px;
+  margin-inline: auto;
   align-items: stretch;
   perspective: 1400px;
 }
@@ -694,9 +696,9 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 11px;
   min-width: 0;
-  padding: 14px 14px 18px;
+  padding: 12px 12px 15px;
   border: 1px solid rgba(12, 28, 22, .12);
   border-radius: 16px;
   background: var(--ivory);
@@ -854,7 +856,7 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
 .portrait {
   position: relative;
   width: 100%;
-  aspect-ratio: .92;
+  aspect-ratio: 1 / 1;
   margin: 0;
   overflow: hidden;
   border-radius: 12px;
