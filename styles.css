@@ -2022,3 +2022,17 @@ body, .nav-shell, .mobile-menu, .mega-menu, .mega-grid a, .button-secondary,
   transform: translate(1px, -1px);
   transition: transform .22s var(--ease);
 }
+
+/* GitHub repo button in project case-study dialog */
+.case-repo-link {
+  min-height: 40px;
+  padding-inline: 15px;
+  font-size: 12.5px;
+  gap: 8px;
+}
+.case-gh-icon {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+  flex: 0 0 15px;
+}

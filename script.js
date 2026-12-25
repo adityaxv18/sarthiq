@@ -354,32 +354,40 @@
       liveUrl: 'https://sarthiq-store.vercel.app/#shop'
     },
     pawcare: {
-      title: 'PawCare', category: 'Clinic & consumer mobile · App', status: 'Portfolio reference · details pending confirmation',
-      problem: 'The supplied reference identifies scattered pet-care records and missed follow-up care as the problem context.',
-      solution: 'A mobile companion concept focused on care reminders and clinic appointments, based on the supplied reference.',
-      features: 'Care reminders, pet health records and appointment access. Final feature scope and delivery status require confirmation.',
-      visual: 'visual-paw'
+      title: 'PawCare', category: 'Animal healthcare · Web & mobile', status: 'GitHub · Live site',
+      problem: 'Bridging the gap between farmers/owners and veterinary service providers with scattered care records and bookings.',
+      solution: 'An integrated animal service platform built with Flutter (Web & Mobile) and a backend service, hosted on GitHub Pages.',
+      features: 'Real-time booking, GPS-based tracking, professional profile management, and animal healthcare records.',
+      visual: 'visual-paw',
+      repoUrl: 'https://github.com/Dev-Santo44/animal-service-platform',
+      liveUrl: 'https://dev-santo44.github.io/animal-service-platform/'
     },
     'preference-ai': {
-      title: 'PreferenceAI', category: 'AI & ML · Product concept', status: 'Concept · unverified',
-      problem: 'The supplied reference identifies generic recommendation experiences as repetitive and difficult for merchants to control.',
-      solution: 'An adaptive personalization concept with visible recommendation controls for merchant users.',
-      features: 'Recommendation signals, segment rules and a merchant dashboard concept. No implementation or result is claimed.',
-      visual: 'visual-ai'
+      title: 'PreferenceAI', category: 'AI & ML · Preference system', status: 'GitHub · Live site',
+      problem: 'Generic recommendation experiences can be repetitive and hard to tune to user preferences.',
+      solution: 'A preference system web app built and deployed on Vercel with source available on GitHub.',
+      features: 'Interactive preference-based recommendations and web interface hosted at prefrence-system.vercel.app.',
+      visual: 'visual-ai',
+      repoUrl: 'https://github.com/Dev-Santo44/prefrence_system',
+      liveUrl: 'https://prefrence-system.vercel.app'
     },
     'smart-pricing': {
-      title: 'Smart Pricing Dashboard', category: 'Operations · Dashboard concept', status: 'Concept · details pending confirmation',
-      problem: 'The supplied reference identifies pricing and margin modeling as the intended problem area.',
-      solution: 'A dashboard concept for reviewing pricing information and margin forecasts.',
-      features: 'Dashboard concept only. Exact screens, integrations and supported calculations require confirmation.',
-      visual: 'visual-pricing'
+      title: 'Smart Pricing Dashboard', category: 'B2B SaaS · Price intelligence', status: 'GitHub · Live site',
+      problem: 'Manual competitor price tracking and pricing recommendations slow down B2B teams.',
+      solution: 'Smart Price Intelligence — a B2B platform for automated competitor price analysis and recommendation.',
+      features: 'Automated competitor price monitoring, pricing analysis, and recommendation workflow powered by Python.',
+      visual: 'visual-pricing',
+      repoUrl: 'https://github.com/Dev-Santo44/smart-price-intelligence',
+      liveUrl: 'https://smart-price-intelligence-6j4a.vercel.app/'
     },
     sfms: {
-      title: 'SFMS File Manager', category: 'Enterprise software', status: 'Portfolio reference · details pending confirmation',
-      problem: 'The supplied reference does not confirm the original file-management problem.',
-      solution: 'A file-management software concept or project listed in the supplied project reference.',
-      features: 'File browsing and organization are the only project features implied by the title. Exact functionality is pending confirmation.',
-      visual: 'visual-sfms'
+      title: 'SFMS File Manager', category: 'Enterprise software · Java', status: 'GitHub · Live site',
+      problem: 'Teams need structured, centralized file management and organization across workflows.',
+      solution: 'Smart File Management System built with Java and deployed on Vercel with Docker/Railway support.',
+      features: 'File browsing, organization, backend API, and containerized deployment configuration.',
+      visual: 'visual-sfms',
+      repoUrl: 'https://github.com/Dev-Santo44/smart_file_management_system',
+      liveUrl: 'https://smart-file-management-system.vercel.app'
     }
   };
 
@@ -396,6 +404,16 @@
     const visual = document.querySelector('#case-dialog-visual');
     visual.replaceChildren();
     if (source) visual.append(source.cloneNode(true));
+    const repoLink = document.querySelector('#case-repo-link');
+    if (repoLink) {
+      if (data.repoUrl) {
+        repoLink.href = data.repoUrl;
+        repoLink.hidden = false;
+      } else {
+        repoLink.hidden = true;
+        repoLink.removeAttribute('href');
+      }
+    }
     const liveLink = document.querySelector('#case-live-link');
     if (liveLink) {
       if (data.liveUrl) {
