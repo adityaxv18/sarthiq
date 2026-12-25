@@ -42,21 +42,45 @@
     try { if (!localStorage.getItem('sarthiq-theme')) applyTheme(event.matches ? 'dark' : 'light'); } catch { applyTheme(event.matches ? 'dark' : 'light'); }
   });
 
+  const socialMenuButton = document.querySelector('.social-menu-trigger');
+  const socialMenu = document.querySelector('#social-menu');
+
   const setMenu = (open) => {
     menuButton?.setAttribute('aria-expanded', String(open));
     if (megaMenu) megaMenu.hidden = !open;
+    if (open && socialMenu && !socialMenu.hidden) {
+      socialMenu.hidden = true;
+      socialMenuButton?.setAttribute('aria-expanded', 'false');
+    }
+  };
+
+  const setSocialMenu = (open) => {
+    socialMenuButton?.setAttribute('aria-expanded', String(open));
+    if (socialMenu) socialMenu.hidden = !open;
+    if (open && megaMenu && !megaMenu.hidden) {
+      megaMenu.hidden = true;
+      menuButton?.setAttribute('aria-expanded', 'false');
+    }
   };
 
   menuButton?.addEventListener('click', () => {
     setMenu(menuButton.getAttribute('aria-expanded') !== 'true');
   });
 
+  socialMenuButton?.addEventListener('click', () => {
+    setSocialMenu(socialMenuButton.getAttribute('aria-expanded') !== 'true');
+  });
+
   document.addEventListener('click', (event) => {
     if (megaMenu && !megaMenu.hidden && !event.target.closest('.nav-services')) setMenu(false);
+    if (socialMenu && !socialMenu.hidden && !event.target.closest('.nav-social')) setSocialMenu(false);
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') setMenu(false);
+    if (event.key === 'Escape') {
+      setMenu(false);
+      setSocialMenu(false);
+    }
   });
 
   mobileToggle?.addEventListener('click', () => {
@@ -125,6 +149,7 @@
   document.querySelectorAll('[data-open-contact]').forEach((button) => {
     button.addEventListener('click', () => {
       setMenu(false);
+      setSocialMenu(false);
       if (mobileMenu) mobileMenu.hidden = true;
       mobileToggle?.setAttribute('aria-expanded', 'false');
       if (caseDialog.open) caseDialog.close();
